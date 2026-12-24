@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Sous garantie"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Sous garantie</title>
 <meta name="claude:search" content="Carnet de garanties : scanner un ticket, suivre les garanties, recevoir des échéances, garder les documents et préparer des courriers de réclamation. Application mobile en français.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -128,6 +128,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
   <section class="view" id="v_accueil">
     <div class="hero"><span>Mes achats protégés</span><b id="h_total">0 €</b><span id="h_count"></span></div>
     <button class="pri" type="button" data-go="scan">Scanner un ticket</button>
+    <button type="button" id="rappel" hidden>Pensez à sauvegarder vos achats</button>
     <h2>Prochaine échéance</h2><div id="h_next" style="display:grid;gap:8px"></div>
     <button type="button" id="a_toggle" aria-expanded="false" aria-controls="assist">Un appareil en panne ?</button>
     <form class="card" id="assist" hidden>
@@ -147,10 +148,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
 
   <section class="view" id="v_scan" hidden>
     <div class="card">
-      <label class="file pri">Photographier un ticket<input id="photo" type="file" accept="image/*"></label>
-      <label class="file">Photographier une étiquette ou un code-barres<input id="label" type="file" accept="image/*"></label>
+      <label class="file pri">Ajouter la photo d’un ticket<input id="photo" type="file" accept="image/*"></label>
+      <label class="file" hidden>Photographier une étiquette ou un code-barres<input id="label" type="file" accept="image/*"></label>
       <button type="button" id="manual">Saisir à la main</button>
-      <p class="mut">L'étiquette sert à relever la référence et le numéro de série. Vérifiez toujours ce qui est lu.</p>
+      <p class="mut">La photo est gardée comme preuve. Saisissez ensuite les informations.</p>
     </div>
     <form id="form" class="card" hidden>
       <h2 id="ftitle">Vérifiez les informations</h2>
@@ -175,8 +176,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
   </section>
 
   <section class="view" id="v_alertes" hidden>
-    <p class="mut">Cette liste se met à jour quand vous ouvrez l'application. Pour recevoir de vraies notifications, ajoutez les échéances à votre calendrier : rappels à 90, 30 et 7 jours, puis le dernier jour.</p>
-    <button type="button" class="pri" id="ics">Ajouter à mon calendrier</button>
+    <p class="mut">Cette liste se met à jour quand vous ouvrez l'application. Les rappels dans le calendrier arrivent bientôt.</p>
+    <button type="button" class="pri" id="ics" disabled>Calendrier : bientôt disponible</button>
     <div id="alerts" style="display:grid;gap:8px"></div>
   </section>
 
@@ -250,6 +251,7 @@ const api={
 };
 window.claude={use:async n=>api[n]||null};
 navigator.storage?.persist?.();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
 })();
 </script>
 <script>
@@ -310,6 +312,8 @@ function go(name){
 document.querySelectorAll('[data-tab],[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab||b.dataset.go)));
 
 function render(){
+  if(ready&&items.length&&!R.sauve){R.sauve=new Date().toISOString().slice(0,10);if(col)db.doc(col+'/_reglages').set(R).catch(()=>{})}
+  $('rappel').hidden=!(items.length&&R.sauve&&Date.now()-new Date(R.sauve)>30*864e5);
   const active=items.filter(i=>jours(i)>=0), soon=active.filter(i=>jours(i)<=R.alerte);
   $('h_total').textContent=euros(active.reduce((s,i)=>s+montant(i),0));
   $('h_count').textContent=`${active.length} garantie${active.length>1?'s':''} active${active.length>1?'s':''}`;
@@ -344,7 +348,7 @@ function render(){
   if(!A.children.length&&ready)A.append(el('p','Rien à signaler dans les 90 prochains jours.','mut'));
   const bell=document.querySelector('[data-tab=alertes] span'), n=active.filter(i=>jours(i)<=90).length+dues;
   bell.textContent='Alertes';if(n)bell.append(el('b',String(n),'badge'));
-  $('ics').hidden=!downloads||!(active.length||rel.length||ret.length);
+  
 
   const S=$('stats');S.textContent='';
   [['sous garantie',active.length],['bientôt finies',soon.length],['expirées',items.length-active.length]].forEach(([l,v])=>{const x=el('div');x.append(el('b',String(v)),l);S.append(x)});
@@ -484,7 +488,7 @@ async function scan(input,etiquette){
   /* l'étiquette complète la fiche ouverte sans remplacer le ticket */
   const base={};if(etiquette&&!$('form').hidden)F.forEach(k=>base[k]=$(k).value);else{editing=null;photo=null}
   if(!etiquette||!photo)photo=img;
-  if(!sample){openForm(base,'Complétez les informations');note('Lecture automatique indisponible ici.');return}
+  if(!sample){openForm(base,'Complétez les informations');return}
   note('');const url=URL.createObjectURL(img);$('busy_img').src=url;$('busy').hidden=false;
   try{
     const r=await sample.json((etiquette?'Lis cette étiquette produit ou ce code-barres. Ne devine pas le produit à partir des seuls chiffres du code-barres. ':'Lis ce ticket de caisse. Liste dans "articles" chaque article acheté (sans remises ni sacs) : [{"produit":string,"prix":string,"ref":string,"categorie":string}]. Ajoute ce champ au JSON. ')
@@ -547,8 +551,8 @@ $('assist').onsubmit=async e=>{
 
 $('a_toggle').onclick=()=>{const f=$('assist');f.hidden=!f.hidden;$('a_toggle').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)$('a_q').focus()};
 
-const ETAPES=[['Scannez votre ticket','Photographiez-le ou saisissez l’achat à la main. Cochez les articles à garder.','Suivant'],
-  ['Suivez vos garanties','L’onglet Alertes montre les échéances et les relances. Ajoutez-les à votre calendrier pour être prévenu.','Suivant'],
+const ETAPES=[['Ajoutez un achat','Photographiez le ticket, puis saisissez l’achat.','Suivant'],
+  ['Suivez vos garanties','L’onglet Alertes montre les échéances et les relances.','Suivant'],
   ['Réclamez en cas de panne','Ouvrez l’achat, préparez le courrier, puis suivez la réponse du vendeur.','Commencer']];
 let etape=0;
 function welcome(n){etape=n;const w=$('welcome'),on=n<ETAPES.length;w.hidden=!on;document.querySelector('main').inert=$('tabs').inert=on;
@@ -556,6 +560,7 @@ function welcome(n){etape=n;const w=$('welcome'),on=n<ETAPES.length;w.hidden=!on
   else{R.vu=true;if(col)db.doc(col+'/_reglages').set(R).catch(()=>{})}}
 $('w_next').onclick=()=>welcome(etape+1);$('w_skip').onclick=()=>welcome(3);
 
+$('rappel').onclick=()=>$('s_backup').click();
 $('s_backup').onclick=async()=>{
   $('s_msg').textContent='Préparation…';
   const fichiers={};let rates=0;
@@ -563,7 +568,7 @@ $('s_backup').onclick=async()=>{
     try{const res=await fetch(blobUrl(id));if(!res.ok)throw 0;const b=await res.blob();
       fichiers[id]=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)})}catch{rates++}}
   const data=JSON.stringify({app:'sous-garantie',date:iso(),reglages:R,achats:items,fichiers});
-  try{await downloads.save({filename:'sous-garantie-'+iso()+'.json',data});$('s_msg').textContent=rates?`Sauvegarde créée, mais ${rates} photo(s) ou document(s) manquent. Gardez vos originaux.`:'Sauvegarde créée, photos et documents compris.'}
+  try{await downloads.save({filename:'sous-garantie-'+iso()+'.json',data});R.sauve=iso();if(col)db.doc(col+'/_reglages').set(R).catch(()=>{});render();$('s_msg').textContent=rates?`Sauvegarde créée, mais ${rates} photo(s) ou document(s) manquent. Gardez vos originaux.`:'Sauvegarde créée, photos et documents compris.'}
   catch(err){if(err?.code==='declined')return;$('s_export').value=JSON.stringify({app:'sous-garantie',achats:items});$('s_export').hidden=false;$('s_export').select();$('s_msg').textContent='Fichier impossible ici : copiez ce texte (liste seule, sans les photos).'}
 };
 $('s_restore').onchange=async e=>{
