@@ -1,0 +1,648 @@
+<!doctype html><html><head><meta charset=utf8><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Sous garantie"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sous garantie</title>
+<meta name="claude:search" content="Carnet de garanties : scanner un ticket, suivre les garanties, recevoir des échéances, garder les documents et préparer des courriers de réclamation. Application mobile en français.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* une colonne : ajouter, puis la liste triée par échéance */
+:root{--bg:#f4f3fb;--card:#fff;--fg:#1d1a33;--mut:#625e7e;--line:#dedbee;--acc:#4f3fd1;--on:#fff;--warn:#925500;--bad:#b02a48}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121021;--card:#1c1930;--fg:#ecebf8;--mut:#a7a3c4;--line:#322e4d;--acc:#a99cff;--on:#16102e;--warn:#efb05c;--bad:#ff8fa6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121021;--card:#1c1930;--fg:#ecebf8;--mut:#a7a3c4;--line:#322e4d;--acc:#a99cff;--on:#16102e;--warn:#efb05c;--bad:#ff8fa6;color-scheme:dark}
+:root[data-accent="framboise"]{--acc:#b4236b}:root[data-accent="emeraude"]{--acc:#0c7456}:root[data-accent="ocean"]{--acc:#0b67a8}
+@media (prefers-color-scheme:dark){:root[data-accent="framboise"]:not([data-theme="light"]){--acc:#ff8cc0}:root[data-accent="emeraude"]:not([data-theme="light"]){--acc:#5fd3ad}:root[data-accent="ocean"]:not([data-theme="light"]){--acc:#6cc4ff}}
+:root[data-accent="framboise"][data-theme="dark"]{--acc:#ff8cc0}:root[data-accent="emeraude"][data-theme="dark"]{--acc:#5fd3ad}:root[data-accent="ocean"][data-theme="dark"]{--acc:#6cc4ff}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+main>*{min-width:0}
+h1{margin:0;font-size:1.7rem}h2{margin:0;font-size:1.05rem}p{margin:0}
+.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+button,.file{font:inherit;font-weight:600;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;padding:10px 14px;cursor:pointer;text-align:center}
+.pri{background:var(--acc);color:var(--on)}
+button:disabled{opacity:.5}
+.file{display:block}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--acc)}
+label.f{display:grid;gap:4px;font-size:.85rem;color:var(--mut)}
+input:not([type=file]),select,textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 8rem;min-width:0}
+.st{font-weight:700;color:var(--acc)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
+.thumb{max-height:220px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.8rem;color:var(--mut)}
+.stats b{display:block;font-size:1.5rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.chips button{flex:none;border-radius:99px;padding:6px 14px;border-color:var(--line);color:var(--fg);background:var(--card)}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.grp{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ini{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-weight:800;flex:none}
+.grp h2{flex:1;min-width:0;overflow-wrap:anywhere}
+article h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+article .row button{padding:7px 10px;font-size:.88rem;flex-basis:6rem}
+.top{display:flex;gap:12px;align-items:flex-start}.top>div{min-width:0}
+#burger{flex:none;width:44px;height:44px;padding:0;display:grid;place-content:center;gap:4px;border-color:var(--line);background:var(--card)}
+#burger span{display:block;width:18px;height:2px;border-radius:2px;background:var(--fg)}
+#shade,#drawer,.page{position:fixed;top:0;bottom:0;left:0;transition:transform .28s ease,opacity .28s,visibility .28s}
+#shade{right:0;background:#0b081888;z-index:20}
+#drawer{width:min(80%,18rem);box-sizing:border-box;z-index:21;background:var(--card);display:flex;flex-direction:column;gap:8px;overflow:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+#drawer button{text-align:left;border-color:var(--line);color:var(--fg)}
+.page{right:0;z-index:22;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.inner{max-width:34rem;margin:auto;display:grid;gap:16px;padding-block:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 32px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner>*{min-width:0}
+.bar{display:flex;align-items:center;gap:12px}.bar h2{font-size:1.4rem}
+#drawer.off,.page.off{transform:translateX(-100%);visibility:hidden}
+#shade.off{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){#shade,#drawer,.page{transition:none}}
+.stats div{border:0;color:#fff}.stats b{color:#fff}
+.stats div:nth-child(1){background:#0c7456}.stats div:nth-child(2){background:#96590a}.stats div:nth-child(3){background:#b02a48}
+.ini,.tag{background:var(--c,#5b5675);color:#fff}
+.tag{justify-self:start;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600}
+h1{color:var(--acc)}
+#photo~*,.file{box-shadow:0 4px 14px #4f3fd133}
+.compact article{padding:10px 14px;gap:6px}.compact article .mut{display:none}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+section.view{display:grid;gap:14px}section.view>*{min-width:0}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+#tabs button{border:0;padding:6px 0;font-size:.72rem;color:var(--mut);display:grid;justify-items:center;gap:2px}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-current=page]{color:var(--acc);font-weight:800}
+#tabs .scan svg{background:var(--acc);stroke:var(--on);border-radius:99px;padding:8px;width:26px;height:26px;margin-top:-22px}
+.hero{background:linear-gradient(135deg,#4f3fd1,#9b3fb5);color:#fff;border-radius:18px;padding:18px;display:grid;gap:4px}
+.hero b{font-size:2.2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.item{display:grid;gap:4px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--fg);font-weight:400;overflow-wrap:anywhere}
+.badge{background:var(--bad);color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;font-size:.75rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.docs{display:flex;gap:8px;flex-wrap:wrap}.docs a{display:grid;place-items:center;width:84px;height:84px;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--acc);font-weight:700}.docs img{width:100%;height:100%;object-fit:cover}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}summary{font-weight:700;cursor:pointer}details p{margin-top:8px}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.file,#photo~*{box-shadow:none}.card{border:0}details{border:0}
+#list,#h_next,#h_last,#alerts{gap:0!important}
+.item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card)}
+.tk{grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.tk .vig{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}
+.tk .mid{display:grid;gap:2px}.tk .st{font-size:.8rem;font-weight:600}.tk .px{font-weight:600;font-variant-numeric:tabular-nums}
+.jauge{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.jauge i{display:block;height:100%;background:#1c9a6c}.jauge i.warn{background:#d98a0b}.jauge i.bad{background:#d63d5e}
+#v_scan .card{border:1px solid var(--line);border-radius:12px;padding:14px}
+#v_scan button,#v_scan .file{border:1px solid var(--acc);border-radius:10px;padding:10px 14px}
+#v_scan .file:not(.pri),#v_scan button:not(.pri){background:transparent}
+#note{position:fixed;z-index:25;left:16px;right:16px;max-width:32rem;margin:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 14px}
+#busy{position:fixed;inset:0;z-index:28;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;padding:24px}#busy img{max-width:100%;max-height:60vh;border-radius:12px}
+.art{display:grid;grid-template-columns:auto 1fr 5.5rem;gap:8px;align-items:center}
+#welcome{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px))}
+#welcome>div{max-width:24rem;display:grid;gap:16px}#w_t{font-size:1.6rem}
+:root{--bg:#f2f2f7;--card:#fff;--line:#e3e2ea;--fg:#14121f;--mut:#6b6880}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a10;--card:#1a1922;--line:#2c2a37;--fg:#f4f3fa;--mut:#9d9aae}}
+:root[data-theme="dark"]{--bg:#0b0a10;--card:#1a1922;--line:#2c2a37;--fg:#f4f3fa;--mut:#9d9aae}
+body{font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,.bar h2{font:800 2rem/1.1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--fg)}
+.top{align-items:center}.top .mut{display:none}
+h2{font-size:1.2rem;letter-spacing:-.01em;margin-top:6px}
+.card,details{border-radius:20px;padding:16px}
+button,.file{border:0;border-radius:14px;padding:13px 16px;background:color-mix(in srgb,var(--acc) 14%,transparent);transition:transform .12s}
+button:active,.file:active{transform:scale(.97)}
+.pri{background:var(--acc);color:var(--on)}
+#burger{border-radius:99px;background:var(--card)}
+input:not([type=file]),select,textarea{border:1px solid transparent;border-radius:12px;padding:12px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:24px;min-height:128px;align-content:center;background:linear-gradient(150deg,#5a46e8,#241a6b)}
+.hero b{font:800 2.5rem/1.1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.02em}
+.hero span{opacity:.85;max-width:65%}
+.hero::after{content:"✓";position:absolute;right:20px;top:50%;translate:0 -50%;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:800;background:radial-gradient(closest-side,#32258a 76%,transparent 78%),conic-gradient(#5ff0bd calc(var(--p,0)*1%),#ffffff2e 0)}
+#list,#h_next,#h_last{border-radius:20px;overflow:hidden}
+.item{padding:14px;border-radius:0;background:var(--card)}
+.item:last-child{border-bottom:0}.item:active{transform:none;background:var(--line)}
+#alerts{gap:8px!important}#alerts .item{border:0;border-radius:18px}
+.tk .vig{width:52px;height:52px;border-radius:14px}
+.chips button{background:var(--card)}
+#tabs{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--line)}
+#tabs button{background:transparent}
+#tabs .scan svg{box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 50%,transparent)}
+.ticket{background:var(--card);border-radius:22px;padding:20px;display:grid;gap:10px;justify-items:center;text-align:center;border-bottom:3px dashed var(--line)}
+.ticket h2{font-size:1.5rem;margin:0}.ticket .tag{justify-self:center}.ticket .jauge{width:100%}
+</style>
+<main>
+  <header class="top"><button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+  <div><h1>Sous garantie</h1><p class="mut">Vos achats protégés, au même endroit.</p></div></header>
+  <p id="note" class="mut" role="status">Chargement…</p>
+
+  <section class="view" id="v_accueil">
+    <div class="hero"><span>Mes achats protégés</span><b id="h_total">0 €</b><span id="h_count"></span></div>
+    <button class="pri" type="button" data-go="scan">Scanner un ticket</button>
+    <button type="button" id="rappel" hidden>Pensez à sauvegarder vos achats</button>
+    <h2>Prochaine échéance</h2><div id="h_next" style="display:grid;gap:8px"></div>
+    <button type="button" id="a_toggle" aria-expanded="false" aria-controls="assist">Un appareil en panne ?</button>
+    <form class="card" id="assist" hidden>
+      <label class="f">Décrivez le problème<input id="a_q" placeholder="Mon aspirateur ne fonctionne plus" required></label>
+      <button id="a_go">Retrouver mon achat</button>
+      <div id="a_out" style="display:grid;gap:8px" aria-live="polite"></div>
+    </form>
+    <h2>Derniers ajouts</h2><div id="h_last" style="display:grid;gap:8px"></div>
+  </section>
+
+  <section class="view" id="v_tickets" hidden>
+    <label class="f">Rechercher<input id="search" type="search" placeholder="Lave-linge, IKEA, numéro de série…"></label>
+    <label class="f" id="whowrap">Appartient à<select id="who"></select></label>
+    <nav id="chips" class="chips" aria-label="Filtrer par catégorie"></nav>
+    <div id="list" style="display:grid;gap:10px"></div>
+  </section>
+
+  <section class="view" id="v_scan" hidden>
+    <div class="card">
+      <label class="file pri">Ajouter la photo d’un ticket<input id="photo" type="file" accept="image/*"></label>
+      <label class="file" hidden>Photographier une étiquette ou un code-barres<input id="label" type="file" accept="image/*"></label>
+      <button type="button" id="manual">Saisir à la main</button>
+      <p class="mut">La photo est gardée comme preuve. Saisissez ensuite les informations.</p>
+    </div>
+    <form id="form" class="card" hidden>
+      <h2 id="ftitle">Vérifiez les informations</h2>
+      <fieldset id="arts" class="card" hidden><legend>Articles à garder</legend></fieldset>
+      <label class="f">Produit<input id="produit" required></label>
+      <label class="f">Magasin ou vendeur<input id="magasin" placeholder="IKEA, Darty…"></label>
+      <label class="f">Catégorie<select id="categorie"></select></label>
+      <div class="row">
+        <label class="f">Date d'achat<input id="date" type="date" required></label>
+        <label class="f">Livraison (si différente)<input id="livraison" type="date"></label>
+        <label class="f">Prix (€)<input id="prix" inputmode="decimal"></label>
+        <label class="f">Garantie (mois)<input id="mois" type="number" min="1" max="600" required></label>
+      </div>
+      <div class="row">
+        <label class="f">Référence<input id="ref"></label>
+        <label class="f">N° de série<input id="serie"></label>
+      </div>
+      <label class="f">Retour ou échange possible jusqu’au (selon le magasin)<input id="retour" type="date"></label>
+      <label class="f">Appartient à<input id="qui" list="fam"></label><datalist id="fam"></datalist>
+      <div class="row"><button type="button" id="cancel">Annuler</button><button class="pri" id="save">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <section class="view" id="v_alertes" hidden>
+    <p class="mut">Cette liste se met à jour quand vous ouvrez l'application. Les rappels dans le calendrier arrivent bientôt.</p>
+    <button type="button" class="pri" id="ics" disabled>Calendrier : bientôt disponible</button>
+    <div id="alerts" style="display:grid;gap:8px"></div>
+  </section>
+
+  <section class="view" id="v_profil" hidden>
+    <div id="stats" class="stats"></div>
+    <dl class="card kv" id="totals"></dl>
+    <div class="card"><h2>Magasins les plus fréquents</h2><dl class="kv" id="shops"></dl></div>
+    <button type="button" id="p_settings">Paramètres</button>
+  </section>
+
+  <section class="view" id="v_conseils" hidden>
+    <h2>Conseils et droits</h2>
+    <details open><summary>Garantie légale de conformité</summary><p>2 ans à partir de la livraison pour un bien acheté à un professionnel, neuf ou d'occasion. Elle ne s'applique pas entre particuliers.</p></details>
+    <details><summary>Réparation ou remplacement</summary><p>Le vendeur doit agir sans frais, en principe sous 30 jours. Sinon, vous pouvez dans certains cas demander une réduction du prix ou le remboursement. Une réparation au titre de cette garantie la prolonge de 6 mois.</p></details>
+    <details><summary>Vices cachés</summary><p>Un défaut grave et caché peut être invoqué dans les 2 ans suivant sa découverte, avec des preuves.</p></details>
+    <details><summary>Avant d'envoyer un courrier</summary><p>Gardez le ticket original, photographiez le défaut et envoyez de préférence en recommandé avec avis de réception.</p></details>
+    <p class="mut">Informations générales, pas un avis juridique. Détails sur <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/f11094">service-public.gouv.fr</a>.</p>
+  </section>
+
+  <section class="view" id="v_fiche" hidden></section>
+</main>
+<nav id="tabs" aria-label="Navigation"><button type="button" data-tab="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Accueil</span></button><button type="button" data-tab="tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Tickets</span></button><button type="button" data-tab="scan" class=scan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg><span>Scanner</span></button><button type="button" data-tab="alertes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg><span>Alertes</span></button><button type="button" data-tab="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></svg><span>Profil</span></button></nav>
+<div id="shade" class="off"></div>
+<nav id="drawer" class="off" aria-label="Menu" inert>
+  <h2>Sous garantie</h2>
+  <button type="button" id="m_home">Accueil</button>
+  <button type="button" id="m_tips">Conseils et droits</button>
+  <button type="button" id="m_settings">Paramètres</button>
+</nav>
+  <form id="settings" class="page off" aria-label="Paramètres" inert>
+  <div class="inner">
+    <div class="bar"><button type="button" id="s_back">‹ Retour</button><h2>Paramètres</h2></div>
+    <div class="row">
+      <label class="f">Couleur<select id="s_accent"><option value="">Indigo</option><option value="framboise">Framboise</option><option value="emeraude">Émeraude</option><option value="ocean">Océan</option></select></label>
+      <label class="f">Apparence<select id="s_theme"><option value="">Automatique</option><option value="light">Claire</option><option value="dark">Sombre</option></select></label>
+    </div>
+    <label class="f">Alerte « bientôt finie » (jours avant)<input id="s_alerte" type="number" min="1" max="365"></label>
+    <label class="f">Membres de la famille (séparés par des virgules)<input id="s_famille" placeholder="Moi, Alex…"></label>
+    <label class="f">Votre nom (pour les lettres)<input id="s_nom" autocomplete="name"></label>
+    <label class="f">Adresse et téléphone<textarea id="s_coord" rows="3"></textarea></label>
+    <label class="f">Trier les tickets par<select id="s_tri"><option value="">Fin de garantie</option><option value="recent">Achat le plus récent</option><option value="prix">Prix le plus élevé</option></select></label>
+    <label class="f">Affichage<select id="s_vue"><option value="">Détaillé</option><option value="compact">Compact</option></select></label>
+    <button type="button" id="s_copy">Copier la liste de mes tickets</button>
+    <textarea id="s_export" rows="6" readonly hidden aria-label="Liste des tickets"></textarea>
+    <button type="button" id="s_backup">Exporter une sauvegarde</button>
+    <label class="file">Restaurer une sauvegarde<input id="s_restore" type="file" accept=".json,application/json"></label>
+    <p class="mut" id="s_msg" role="status">La sauvegarde contient la liste, le suivi, les photos et les documents.</p>
+    <button class="pri" id="s_save">Enregistrer</button>
+  </div>
+  </form>
+<div id="busy" role="status" hidden><img id="busy_img" alt="Photo en cours de lecture"><strong>Lecture du ticket…</strong></div>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="w_t" hidden><div>
+  <p class="mut" id="w_n"></p><h2 id="w_t"></h2><p id="w_p"></p>
+  <button type="button" class="pri" id="w_next"></button><button type="button" id="w_skip">Passer</button>
+</div></div>
+<script>
+/* version autonome : tout reste dans ce navigateur */
+(()=>{
+const base=new Promise((ok,ko)=>{const q=indexedDB.open('sous-garantie',1);q.onupgradeneeded=()=>{q.result.createObjectStore('docs');q.result.createObjectStore('files')};q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const run=async(store,mode,fn)=>{const d=await base;return new Promise((ok,ko)=>{const t=d.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error)})};
+const urls={};window.blobUrl=id=>urls[id]||'';
+const ready=(async()=>{const k=await run('files','readonly',o=>o.getAllKeys()),v=await run('files','readonly',o=>o.getAll());k.forEach((id,i)=>urls[id]=URL.createObjectURL(v[i]))})();
+const api={
+ user:{id:async()=>'moi'},
+ db:{doc:p=>({set:x=>run('docs','readwrite',o=>{o.put(x,p)}),delete:()=>run('docs','readwrite',o=>{o.delete(p)})}),
+  collection:c=>({onSnapshot:(cb,err)=>{(async()=>{await ready;const k=await run('docs','readonly',o=>o.getAllKeys()),v=await run('docs','readonly',o=>o.getAll());
+   cb({docs:k.map((p,i)=>({id:p.slice(c.length+1),data:()=>v[i]}))})})().catch(err)}})},
+ assets:{upload:async b=>{const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await run('files','readwrite',o=>{o.put(b,id)});urls[id]=URL.createObjectURL(b);return{id}},
+  delete:id=>run('files','readwrite',o=>{o.delete(id)})},
+ downloads:{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove()}}
+};
+window.claude={use:async n=>api[n]||null};
+navigator.storage?.persist?.();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), F=['retour','livraison','produit','magasin','categorie','date','prix','mois','ref','serie','qui'];
+const CATS=['Alimentation','Meubles et déco','Électroménager','High-tech','Bricolage et jardin','Vêtements','Sport et loisirs','Autre'];
+const TEINTES=['#2f7d32','#8a5a2b','#0b67a8','#5b3fd1','#b45309','#b4236b','#0f766e','#5b5675'];
+const ENSEIGNES={'Alimentation':'carrefour|leclerc|lidl|aldi|auchan|intermarch|monoprix|franprix|super u|picard',
+ 'Meubles et déco':'ikea|conforama|maisons du monde|\\bbut\\b|alinea','Électroménager':'darty|boulanger',
+ 'High-tech':'fnac|apple|ldlc|micromania','Bricolage et jardin':'leroy merlin|castorama|brico|truffaut|jardiland',
+ 'Vêtements':'zara|h&m|kiabi|uniqlo|primark','Sport et loisirs':'decathlon|intersport|go sport'};
+let items=[], col=null, db=null, sample=null, assets=null, downloads=null, ready=false;
+let photo=null, editing=null, current=null, filtre='', tab='accueil';
+let R={tri:'',vue:'',accent:'',theme:'',alerte:60,nom:'',coord:'',famille:''};
+
+let minuteur;const note=t=>{clearTimeout(minuteur);$('note').textContent=t;$('note').hidden=!t;if(t&&!t.endsWith('…'))minuteur=setTimeout(()=>$('note').hidden=true,5000)};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
+const cat=it=>CATS.includes(it.categorie)?it.categorie:'Autre';
+const key=n=>(n||'').trim().toLocaleLowerCase('fr');
+const devine=n=>Object.keys(ENSEIGNES).find(c=>new RegExp(ENSEIGNES[c],'i').test(n||''))||'';
+const fin=it=>{const [y,m,d]=(it.livraison||it.date).split('-').map(Number);const n=m-1+Number(it.mois);
+  return new Date(y,n,Math.min(d,new Date(y,n+1,0).getDate()))};
+const jours=it=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((fin(it)-t)/864e5)};
+const fr=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const montant=it=>parseFloat(String(it.prix||'').replace(/[^0-9,.]/g,'').replace(',','.'))||0;
+const euros=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const famille=()=>[...new Set([...(R.famille||'').split(','),...items.map(i=>i.qui||'')].map(x=>x.trim()).filter(Boolean))];
+const etat=it=>{const j=jours(it);return el('span',j<0?'Expirée le '+fr(fin(it)):j===0?"Expire aujourd'hui":`Encore ${j} jour${j>1?'s':''}, jusqu'au ${fr(fin(it))}`,'st'+(j<0?' bad':j<=R.alerte?' warn':''))};
+const iso=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const STATUTS={envoyee:'Envoyée',attente:'En attente',resolue:'Résolue'};
+const relances=()=>items.flatMap(it=>(it.suivi||[]).filter(x=>x.relance&&x.statut!=='resolue').map(x=>({it,x}))).sort((a,b)=>a.x.relance.localeCompare(b.x.relance));
+const tag=it=>{const x=el('span',cat(it),'tag');x.style.setProperty('--c',TEINTES[CATS.indexOf(cat(it))]);return x};
+async function copy(text,button,area){
+  try{await navigator.clipboard.writeText(text);button.textContent='Copié'}
+  catch{area.value=text;area.hidden=false;area.select();button.textContent='Texte sélectionné, copiez-le'}
+}
+function card(it){
+  const bt=btn('',()=>openFiche(it.id),'item tk'), j=jours(it), mid=el('span','','mid');
+  const v=it.photo?el('img','','vig'):el('span',(it.produit||'?')[0].toUpperCase(),'vig');
+  if(it.photo){v.src=blobUrl(it.photo);v.alt=''}
+  v.style.setProperty('--c',TEINTES[CATS.indexOf(cat(it))]);
+  const total=Math.max(1,(fin(it)-new Date((it.livraison||it.date)+'T00:00'))/864e5), g=el('span','','jauge'), i=el('i','',j<0?'bad':j<=R.alerte?'warn':'');
+  i.style.width=(j<0?100:Math.max(3,Math.min(100,j/total*100)))+'%';g.style.display='block';g.append(i);
+  mid.append(el('strong',it.produit));
+  if(R.vue!=='compact')mid.append(el('span',[it.magasin,it.qui].filter(Boolean).join(', '),'mut'));
+  mid.append(g,etat(it));
+  bt.append(v,mid,el('span',it.prix?it.prix+' €':'','px'));return bt;
+}
+function fill(box,list,empty){box.textContent='';if(!list.length){if(ready)box.append(el('p',empty,'mut'))}else list.forEach(it=>box.append(card(it)))}
+
+function go(name){
+  tab=name;
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v_'+name);
+  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===(name==='fiche'?'tickets':name)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-tab],[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab||b.dataset.go)));
+
+function render(){
+  if(ready&&items.length&&!R.sauve){R.sauve=new Date().toISOString().slice(0,10);if(col)db.doc(col+'/_reglages').set(R).catch(()=>{})}
+  $('rappel').hidden=!(items.length&&R.sauve&&Date.now()-new Date(R.sauve)>30*864e5);
+  const active=items.filter(i=>jours(i)>=0), soon=active.filter(i=>jours(i)<=R.alerte);
+  $('h_total').textContent=euros(active.reduce((s,i)=>s+montant(i),0));
+  $('h_count').textContent=`${active.length} garantie${active.length>1?'s':''} active${active.length>1?'s':''}`;
+  document.querySelector('.hero').style.setProperty('--p',items.length?active.length/items.length*100:0);
+  fill($('h_next'),[...active].sort((a,b)=>fin(a)-fin(b)).slice(0,1),'Aucune échéance à venir.');
+  fill($('h_last'),[...items].sort((a,b)=>b.id.localeCompare(a.id)).slice(0,3),'Scannez votre premier ticket.');
+
+  const fam=famille(), who=$('who'), sel=who.value;
+  who.textContent='';who.add(new Option('Toute la famille',''));fam.forEach(f=>who.add(new Option(f,f)));who.value=fam.includes(sel)?sel:'';
+  $('whowrap').hidden=!fam.length;
+  $('fam').textContent='';fam.forEach(f=>$('fam').append(new Option(f,f)));
+  if(filtre&&!items.some(i=>cat(i)===filtre))filtre='';
+  $('chips').textContent='';
+  ['',...CATS.filter(c=>items.some(i=>cat(i)===c))].forEach(c=>{
+    const b=btn(c||'Tout',()=>{filtre=c;render()});b.setAttribute('aria-pressed',String(filtre===c));$('chips').append(b)});
+  const q=key($('search').value);
+  const shown=items.filter(i=>(!filtre||cat(i)===filtre)&&(!who.value||i.qui===who.value)&&(!q||key([i.produit,i.magasin,i.ref,i.serie,cat(i)].join(' ')).includes(q)))
+    .sort((a,b)=>R.tri==='recent'?b.date.localeCompare(a.date):R.tri==='prix'?montant(b)-montant(a):(jours(a)<0)-(jours(b)<0)||fin(a)-fin(b));
+  fill($('list'),shown,items.length?'Aucun résultat.':'Aucun ticket pour le moment.');
+  $('list').classList.toggle('compact',R.vue==='compact');
+
+  const A=$('alerts');A.textContent='';
+  const rel=relances(), dues=rel.filter(o=>o.x.relance<=iso()).length;
+  const ret=items.filter(i=>i.retour>=iso()).sort((a,b)=>a.retour.localeCompare(b.retour));
+  if(ret.length)A.append(el('h2','Retours encore possibles'));
+  ret.forEach(i=>A.append(btn(`${i.produit} : jusqu’au ${fr(new Date(i.retour+'T12:00'))}`,()=>openFiche(i.id),'item')));
+  if(rel.length)A.append(el('h2','Réclamations à suivre'));
+  rel.forEach(({it,x})=>A.append(btn(`${it.produit} : ${x.relance<=iso()?'à relancer maintenant':'relancer le '+fr(new Date(x.relance+'T12:00'))}`,()=>openFiche(it.id),'item')));
+  [['Dernier jour',0,0],['Dans 7 jours ou moins',1,7],['Dans 30 jours ou moins',8,30],['Dans 90 jours ou moins',31,90]].forEach(([t,min,max])=>{
+    const g=active.filter(i=>jours(i)>=min&&jours(i)<=max).sort((a,b)=>fin(a)-fin(b));
+    if(g.length){A.append(el('h2',t));g.forEach(i=>A.append(card(i)))}});
+  if(!A.children.length&&ready)A.append(el('p','Rien à signaler dans les 90 prochains jours.','mut'));
+  const bell=document.querySelector('[data-tab=alertes] span'), n=active.filter(i=>jours(i)<=90).length+dues;
+  bell.textContent='Alertes';if(n)bell.append(el('b',String(n),'badge'));
+  
+
+  const S=$('stats');S.textContent='';
+  [['sous garantie',active.length],['bientôt finies',soon.length],['expirées',items.length-active.length]].forEach(([l,v])=>{const x=el('div');x.append(el('b',String(v)),l);S.append(x)});
+  const T=$('totals');T.textContent='';
+  [['Achats enregistrés',items.length],['Montant total',euros(items.reduce((s,i)=>s+montant(i),0))],['Encore couvert',euros(active.reduce((s,i)=>s+montant(i),0))]].forEach(([k,v])=>T.append(el('dt',k),el('dd',String(v))));
+  const shops=new Map();items.filter(i=>i.magasin).forEach(i=>{const k=key(i.magasin),x=shops.get(k)||[i.magasin,0];x[1]++;shops.set(k,x)});
+  const H=$('shops');H.textContent='';
+  [...shops.values()].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([m,v])=>H.append(el('dt',m),el('dd',v+(v>1?' achats':' achat'))));
+}
+$('search').oninput=$('who').onchange=()=>render();
+
+/* enregistrement : copie mise à jour puis écriture */
+async function persist(it){
+  const {id,...data}=it;
+  if(col)await db.doc(col+'/'+id).set(data);
+  items=items.filter(x=>x.id!==id).concat(it);render();
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file), k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement('canvas');cv.width=bmp.width*k;cv.height=bmp.height*k;
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  return new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(),'image/jpeg',.8));
+}
+
+const TYPES={conf:['Mise en conformité','de le mettre en conformité, par réparation ou remplacement'],
+  rep:['Demande de réparation','de le réparer'],remp:['Demande de remplacement','de le remplacer'],
+  remb:['Réclamation : prix ou remboursement','à défaut de mise en conformité dans le délai légal, de réduire son prix ou de le rembourser, dans les conditions de l’article L217-14'],
+  fab:['Réclamation au fabricant','de prendre en charge ce défaut au titre de votre garantie commerciale']};
+function lettre(it,type,panne){
+  const [titre,demande]=TYPES[type];
+  const base=type==='fab'?'Je vous demande '+demande.replace(/^de /,'de ')+', selon ses conditions.'
+    :`Conformément aux articles L217-3 et suivants du Code de la consommation, je vous demande ${demande}${type==='remb'?'':', sans frais et dans un délai de 30 jours'}.`;
+  return `Objet : ${titre.toLowerCase()}
+
+Madame, Monsieur,
+
+Le ${fr(new Date(it.date+'T12:00'))}, j'ai acheté « ${it.produit} »${it.magasin?' chez '+it.magasin:''}${it.prix?' au prix de '+it.prix+' €':''}.${it.livraison?' Il m’a été livré le '+fr(new Date(it.livraison+'T12:00'))+'.':''}${it.ref?'\nRéférence : '+it.ref:''}${it.serie?'\nNuméro de série : '+it.serie:''}
+
+Ce bien présente le défaut suivant : ${panne||'[décrivez la panne]'}
+
+${base}
+
+Vous trouverez ci-joint la preuve d'achat.
+
+Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.
+
+${[R.nom,R.coord].filter(Boolean).join('\n')||'[Votre nom, adresse et téléphone]'}`;
+}
+
+function openFiche(id,panne){
+  const it=items.find(x=>x.id===id);if(!it)return;current=id;
+  const V=$('v_fiche');V.textContent='';
+  const tete=el('div','','ticket');tete.append(el('h2',it.produit),tag(it),card(it).querySelector('.jauge'),etat(it));
+  V.append(btn('‹ Mes tickets',()=>go('tickets')),tete);
+  const dl=el('dl','','card kv');
+  [['Vendeur',it.magasin],['Achat',fr(new Date(it.date+'T12:00'))],['Livraison',it.livraison&&fr(new Date(it.livraison+'T12:00'))],['Prix',it.prix&&it.prix+' €'],['Garantie',it.mois+' mois'+(it.repare?' (dont 6 après réparation)':'')],['Retour jusqu’au',it.retour&&fr(new Date(it.retour+'T12:00'))],['Référence',it.ref],['N° de série',it.serie],['Appartient à',it.qui]]
+    .forEach(([k,v])=>v&&dl.append(el('dt',k),el('dd',v)));
+  V.append(dl);
+
+  const vault=el('div','','card'), docs=el('div','','docs');vault.append(el('h2','Coffre-fort'),docs);
+  const all=[...(it.photo?[{id:it.photo,nom:'Ticket'}]:[]),...(it.docs||[])];
+  all.forEach(d=>{const a=el('a');a.href=blobUrl(d.id);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',d.nom);
+    if(d.pdf)a.textContent='PDF';else{const i=el('img');i.src=a.href;i.alt=d.nom;a.append(i)}docs.append(a)});
+  if(assets){
+    const l=el('label','Ajouter une facture, notice, certificat ou photo','file'), f=el('input');f.type='file';f.accept='image/*,application/pdf';l.append(f);
+    f.onchange=async()=>{const file=f.files[0];if(!file)return;note('Ajout du document…');
+      try{const pdf=file.type==='application/pdf';const up=await assets.upload(pdf?file:await shrink(file));
+        const now=items.find(x=>x.id===id);await persist({...now,docs:[...(now.docs||[]),{id:up.id,nom:file.name,pdf}]});note('');openFiche(id)}
+      catch{note('Le document n’a pas pu être ajouté.')}};
+    vault.append(l);
+  }else vault.append(el('p','L’ajout de documents est indisponible ici.','mut'));
+  V.append(vault);
+
+  const c=el('div','','card');c.append(el('h2','Faire une demande'));
+  if(jours(it)<0)c.append(el('p','La garantie enregistrée est expirée. Vérifiez la date et la durée avant d’envoyer.','st bad'));
+  const l1=el('label','Type de courrier','f'), type=el('select');Object.entries(TYPES).forEach(([k,v])=>type.add(new Option(v[0],k)));l1.append(type);
+  const l2=el('label','La panne','f'), q=el('input');q.value=panne||'';l2.append(q);
+  const out=el('textarea');out.rows=14;out.setAttribute('aria-label','Courrier');
+  const upd=()=>{out.value=lettre(it,type.value,q.value.trim());if(it.docs?.some(d=>d.panne))out.value=out.value.replace("la preuve d'achat.","la preuve d'achat et des photos du défaut.")};type.onchange=q.oninput=upd;upd();
+  const cp=btn('Copier le courrier',()=>copy(out.value,cp,out),'pri');
+  const keep=btn('Marquer comme envoyée',async()=>{keep.disabled=true;
+    const now=items.find(x=>x.id===id);
+    try{await persist({...now,suivi:[...(now.suivi||[]),{d:iso(),statut:'envoyee',relance:iso(30),type:type.value,panne:q.value.trim()}]});openFiche(id)}
+    catch{keep.disabled=false;note('L’historique n’a pas pu être enregistré.')}});
+  c.append(l1,l2);
+  if(assets){const l=el('label','Joindre une photo de la panne','file'),f=el('input');f.type='file';f.accept='image/*';l.append(f);c.append(l);
+    f.onchange=async()=>{const file=f.files[0];if(!file)return;const txt=q.value;note('Ajout de la photo…');
+      try{const up=await assets.upload(await shrink(file)), now=items.find(x=>x.id===id);
+        await persist({...now,docs:[...(now.docs||[]),{id:up.id,nom:'Panne',panne:true}]});note('');openFiche(id,txt)}
+      catch{note('La photo n’a pas pu être ajoutée.')}};
+    const nb=(it.docs||[]).filter(d=>d.panne).length;if(nb)c.append(el('p',nb+' photo(s) de la panne dans le coffre-fort, à joindre à votre envoi.','mut'))}
+  c.append(out,cp,keep);V.append(c);
+
+  if(it.suivi?.length){const h=el('div','','card');h.append(el('h2','Historique des réclamations'));
+    it.suivi.forEach((x,n)=>{
+      const maj=async ch=>{const now=items.find(y=>y.id===id);try{await persist({...now,suivi:now.suivi.map((y,m)=>m===n?{...y,...ch}:y)});openFiche(id)}catch{note('Le suivi n’a pas pu être enregistré.')}};
+      const st=el('select'),ls=el('label','Statut','f'),dt=el('input'),ld=el('label','Relancer le vendeur le','f'),row=el('div','','row');
+      Object.entries(STATUTS).forEach(([k,v])=>st.add(new Option(v,k)));st.value=x.statut||'envoyee';st.onchange=()=>maj({statut:st.value});
+      dt.type='date';dt.value=x.relance||'';dt.onchange=()=>maj({relance:dt.value});ls.append(st);ld.append(dt);ld.hidden=st.value==='resolue';row.append(ls,ld);
+      if(x.statut==='resolue'&&x.type!=='fab'&&!it.repare)row.append(btn('Réparé sous garantie : ajouter 6 mois',async()=>{const now=items.find(y=>y.id===id);
+        try{await persist({...now,mois:Number(now.mois)+6,repare:true});openFiche(id)}catch{note('La prolongation a échoué.')}}));
+      h.append(el('p',`${fr(new Date(x.d+'T12:00'))} : ${TYPES[x.type]?.[0]||'Demande'}${x.panne?' ('+x.panne+')':''}`),row)});
+    V.append(h)}
+  const del=btn('Supprimer cet achat',async()=>{
+    if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Confirmer la suppression';return}
+    try{if(col)await db.doc(col+'/'+id).delete();items=items.filter(x=>x.id!==id);render();go('tickets');
+      if(assets)for(const d of all.filter(d=>!items.some(o=>o.photo===d.id||(o.docs||[]).some(z=>z.id===d.id))))await assets.delete(d.id).catch(()=>{})}
+    catch{note('La suppression a échoué.')}});
+  V.append(btn('Modifier la fiche',()=>{photo=null;editing=items.find(x=>x.id===id);openForm(editing,'Modifier l’achat')}),del);
+  go('fiche');
+}
+
+$('categorie').required=true;$('categorie').add(new Option('Choisir une catégorie…',''));
+CATS.forEach(c=>$('categorie').add(new Option(c,c)));
+let arts=[];
+function setArts(list){
+  arts=[];const B=$('arts'), multi=list.length>1;B.hidden=!multi;B.querySelectorAll('.art,p').forEach(x=>x.remove());
+  ['produit','prix','ref','serie','categorie'].forEach(k=>$(k).closest('label').hidden=multi);
+  $('produit').required=$('categorie').required=!multi;
+  if(multi)list.forEach(a=>{const row=el('div','','art'),c=el('input'),n=el('input'),p=el('input');c.type='checkbox';c.checked=a.categorie!=='Alimentation';const m=el('input');m.type='number';m.min=1;m.max=600;m.placeholder='Garantie en mois (vide : durée ci-dessous)';m.style.gridColumn='2/4';m.setAttribute('aria-label','Garantie en mois');c.style.width='auto';
+    c.setAttribute('aria-label','Garder cet article');n.value=a.produit||'';n.setAttribute('aria-label','Produit');p.value=a.prix||'';p.inputMode='decimal';p.setAttribute('aria-label','Prix en euros');
+    row.append(c,n,p,m);B.append(row);arts.push({a,c,n,p,m})});
+}
+function openForm(data,title){
+  setArts(data.articles||[]);delete $('save').dataset.ok;$('save').textContent='Enregistrer';
+  F.forEach(k=>$(k).value=data[k]??(k==='mois'?24:''));
+  $('categorie').value=CATS.includes(data.categorie)?data.categorie:(devine(data.magasin)||(editing?cat(data):''));
+  $('ftitle').textContent=title;$('form').hidden=false;go('scan');$('form').scrollIntoView();
+}
+$('magasin').oninput=()=>{const c=devine($('magasin').value);if(c&&!$('categorie').value)$('categorie').value=c};
+$('manual').onclick=()=>{photo=null;editing=null;openForm({},'Nouvel achat')};
+$('cancel').onclick=()=>{photo=null;editing=null;setArts([]);$('form').hidden=true;note('')};
+
+async function scan(input,etiquette){
+  const file=input.files[0];input.value='';if(!file)return;
+  let img;try{img=await shrink(file)}catch{note('Photo illisible. Essayez une autre image.');return}
+  /* l'étiquette complète la fiche ouverte sans remplacer le ticket */
+  const base={};if(etiquette&&!$('form').hidden)F.forEach(k=>base[k]=$(k).value);else{editing=null;photo=null}
+  if(!etiquette||!photo)photo=img;
+  if(!sample){openForm(base,'Complétez les informations');return}
+  note('');const url=URL.createObjectURL(img);$('busy_img').src=url;$('busy').hidden=false;
+  try{
+    const r=await sample.json((etiquette?'Lis cette étiquette produit ou ce code-barres. Ne devine pas le produit à partir des seuls chiffres du code-barres. ':'Lis ce ticket de caisse. Liste dans "articles" chaque article acheté (sans remises ni sacs) : [{"produit":string,"prix":string,"ref":string,"categorie":string}]. Ajoute ce champ au JSON. ')
+      +'Réponds uniquement en JSON : {"produit":string,"magasin":string,"date":"AAAA-MM-JJ","prix":string,"mois":number,"ref":string,"serie":string,"categorie":string}. "mois" est la durée de garantie seulement si elle est écrite, sinon 0. La catégorie est celle du magasin, seulement si tu reconnais l’enseigne, parmi : '+CATS.join(', ')+'. Sinon "". Mets "" si illisible, n’invente rien.',{images:[img]});
+    const data={...base};F.forEach(k=>{if(r[k]&&!data[k])data[k]=String(r[k])});
+    if(r.mois>0)data.mois=r.mois;
+    if(!etiquette&&Array.isArray(r.articles)){data.articles=r.articles.filter(a=>a&&a.produit).map(a=>({...a,prix:String(a.prix||'')}));
+      const food=a=>a.categorie==='Alimentation'||(!CATS.includes(a.categorie)&&devine(data.magasin)==='Alimentation'), courses=data.articles.filter(food);
+      if(courses.length>1)data.articles=[...data.articles.filter(a=>!food(a)),{produit:'Courses alimentaires',prix:courses.reduce((s,a)=>s+montant(a),0).toFixed(2).replace('.',','),categorie:'Alimentation'}];
+      if(data.articles.length===1)Object.entries(data.articles[0]).forEach(([k,v])=>{if(v)data[k]=String(v)})}
+    openForm(data,'Vérifiez les informations');
+    note($('categorie').value?'':'Magasin non reconnu : choisissez la catégorie.');
+  }catch{openForm(base,'Complétez les informations');note('La lecture a échoué. Complétez à la main.')}
+  finally{$('busy').hidden=true;URL.revokeObjectURL(url)}
+}
+$('photo').onchange=e=>scan(e.target,false);
+$('label').onchange=e=>scan(e.target,true);
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const old=editing, it={...(old||{}),id:old?old.id:Date.now().toString(36)};F.forEach(k=>it[k]=$(k).value.trim());
+  const choix=arts.filter(x=>x.c.checked&&x.n.value.trim());
+  if(arts.length&&!choix.length){note('Cochez au moins un article.');return}
+  if(!(arts.length||it.produit)||!it.date||!(it.mois>0))return;
+  const noms=(arts.length?choix.map(x=>x.n.value):[it.produit]).map(key);
+  if(!old&&!$('save').dataset.ok&&items.some(x=>x.date===it.date&&key(x.magasin)===key(it.magasin)&&noms.includes(key(x.produit)))){
+    $('save').dataset.ok=1;$('save').textContent='Déjà enregistré ? Enregistrer quand même';return}
+  $('save').disabled=true;note('Enregistrement…');let msg='';
+  const same=items.find(x=>x.id!==it.id&&x.magasin&&key(x.magasin)===key(it.magasin));if(same)it.magasin=same.magasin;
+  try{
+    if(photo){
+      if(assets){try{const up=(await assets.upload(photo)).id;if(it.photo)it.docs=[...(it.docs||[]),{id:up,nom:'Photo'}];else it.photo=up}catch{msg='Enregistré sans la photo. Gardez l’original.'}}
+      else msg='La photo ne peut pas être conservée ici. Gardez l’original.';
+    }
+    const lot=choix.map((x,n)=>({...it,id:it.id+'-'+n,produit:x.n.value.trim(),mois:x.m.value>0?x.m.value:it.mois,prix:x.p.value.trim(),ref:x.a.ref||'',serie:'',categorie:CATS.includes(x.a.categorie)?x.a.categorie:(devine(it.magasin)||'Autre')}));
+    for(const o of lot.length?lot:[it])await persist(o);
+    if(lot.length)it.id=lot[0].id;
+    setArts([]);photo=null;editing=null;$('form').hidden=true;note(col?(msg||'Achat enregistré'):'Sauvegarde indisponible : la liste disparaîtra à la fermeture.');openFiche(it.id);
+  }catch{note('L’enregistrement a échoué. Réessayez.')}
+  $('save').disabled=false;
+};
+
+$('assist').onsubmit=async e=>{
+  e.preventDefault();const q=$('a_q').value.trim(), out=$('a_out');out.textContent='';
+  if(!items.length){out.append(el('p','Aucun achat enregistré. Scannez d’abord le ticket.','mut'));return}
+  const words=key(q).split(/[^\p{L}0-9]+/u).filter(w=>w.length>3);
+  let found=items.filter(i=>words.some(w=>key(i.produit).includes(w))), conseil='';
+  if(sample){
+    $('a_go').disabled=true;out.append(el('p','Recherche…','mut'));
+    try{const r=await sample.json('Voici des achats en JSON : '+JSON.stringify(items.map(i=>({id:i.id,produit:i.produit,magasin:i.magasin})))+'\nProblème signalé : '+JSON.stringify(q)+'\nRéponds uniquement en JSON : {"ids":string[],"conseil":string}. "ids" : les achats concernés, [] si aucun. "conseil" : deux vérifications simples et sans danger avant de contacter le vendeur, sans démontage.');
+      found=items.filter(i=>r.ids?.includes(i.id));conseil=String(r.conseil||'')}catch{}
+    $('a_go').disabled=false;
+  }
+  out.textContent='';
+  if(!found.length){out.append(el('p','Je ne retrouve pas cet achat. Cherchez dans l’onglet Tickets.','mut'));return}
+  found.slice(0,3).forEach(i=>{const b=card(i);b.onclick=()=>openFiche(i.id,q);out.append(b)});
+  if(conseil)out.append(el('p',conseil));
+  out.append(el('p','Touchez l’achat pour préparer le courrier.','mut'));
+};
+
+$('a_toggle').onclick=()=>{const f=$('assist');f.hidden=!f.hidden;$('a_toggle').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)$('a_q').focus()};
+
+const ETAPES=[['Ajoutez un achat','Photographiez le ticket, puis saisissez l’achat.','Suivant'],
+  ['Suivez vos garanties','L’onglet Alertes montre les échéances et les relances.','Suivant'],
+  ['Réclamez en cas de panne','Ouvrez l’achat, préparez le courrier, puis suivez la réponse du vendeur.','Commencer']];
+let etape=0;
+function welcome(n){etape=n;const w=$('welcome'),on=n<ETAPES.length;w.hidden=!on;document.querySelector('main').inert=$('tabs').inert=on;
+  if(on){[$('w_t').textContent,$('w_p').textContent,$('w_next').textContent]=ETAPES[n];$('w_n').textContent=`Étape ${n+1} sur 3`;$('w_next').focus()}
+  else{R.vu=true;if(col)db.doc(col+'/_reglages').set(R).catch(()=>{})}}
+$('w_next').onclick=()=>welcome(etape+1);$('w_skip').onclick=()=>welcome(3);
+
+$('rappel').onclick=()=>$('s_backup').click();
+$('s_backup').onclick=async()=>{
+  $('s_msg').textContent='Préparation…';
+  const fichiers={};let rates=0;
+  for(const id of new Set(items.flatMap(i=>[i.photo,...(i.docs||[]).map(d=>d.id)]).filter(Boolean))){
+    try{const res=await fetch(blobUrl(id));if(!res.ok)throw 0;const b=await res.blob();
+      fichiers[id]=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)})}catch{rates++}}
+  const data=JSON.stringify({app:'sous-garantie',date:iso(),reglages:R,achats:items,fichiers});
+  try{await downloads.save({filename:'sous-garantie-'+iso()+'.json',data});R.sauve=iso();if(col)db.doc(col+'/_reglages').set(R).catch(()=>{});render();$('s_msg').textContent=rates?`Sauvegarde créée, mais ${rates} photo(s) ou document(s) manquent. Gardez vos originaux.`:'Sauvegarde créée, photos et documents compris.'}
+  catch(err){if(err?.code==='declined')return;$('s_export').value=JSON.stringify({app:'sous-garantie',achats:items});$('s_export').hidden=false;$('s_export').select();$('s_msg').textContent='Fichier impossible ici : copiez ce texte (liste seule, sans les photos).'}
+};
+$('s_restore').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const d=JSON.parse(await file.text());if(d.app!=='sous-garantie')throw 0;
+    let n=0,rates=0;const neuf={};
+    const remettre=async id=>{if(neuf[id])return neuf[id];const u=d.fichiers?.[id];if(!u||!assets)return id;
+      try{const [tete,corps]=u.split(',');const bin=atob(corps);
+        return neuf[id]=(await assets.upload(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:tete.slice(5).split(';')[0]}))).id}catch{rates++;return id}};
+    for(const it of d.achats){if(!it.id||!it.produit||!it.date||items.some(x=>x.id===it.id))continue;const o={...it};if(o.photo)o.photo=await remettre(o.photo);
+      if(o.docs){const l=[];for(const x of o.docs)l.push({...x,id:await remettre(x.id)});o.docs=l}
+      await persist(o);n++}
+    $('s_msg').textContent=n+' achat(s) restauré(s). Les achats déjà présents sont conservés.'+(rates?' Certains fichiers n’ont pas pu être remis.':'')}
+  catch{$('s_msg').textContent='Ce fichier n’a pas pu être restauré.'}
+};
+
+$('ics').onclick=async()=>{
+  const clean=t=>String(t).replace(/[\\;,]/g,' ').replace(/\s+/g,' ');
+  const day=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sous garantie//FR'];
+  items.filter(i=>jours(i)>=0).forEach(i=>{const f=fin(i), n=new Date(f);n.setDate(n.getDate()+1);
+    L.push('BEGIN:VEVENT','UID:'+i.id+'@sous-garantie','DTSTAMP:'+day(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+day(f),'DTEND;VALUE=DATE:'+day(n),'SUMMARY:Fin de garantie : '+clean(i.produit));
+    ['-P90D','-P30D','-P7D','PT9H'].forEach(t=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Garantie : '+clean(i.produit),'TRIGGER:'+t,'END:VALARM'));
+    L.push('END:VEVENT')});
+  relances().forEach(({it,x},n)=>L.push('BEGIN:VEVENT','UID:'+it.id+'-r'+n+'@sous-garantie','DTSTAMP:'+day(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+x.relance.replace(/-/g,''),'SUMMARY:Relancer le vendeur : '+clean(it.produit),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Relance','TRIGGER:PT9H','END:VALARM','END:VEVENT'));
+  items.filter(i=>i.retour>=iso()).forEach(i=>L.push('BEGIN:VEVENT','UID:'+i.id+'-retour@sous-garantie','DTSTAMP:'+day(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+i.retour.replace(/-/g,''),'SUMMARY:Dernier jour pour le retour : '+clean(i.produit),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Retour','TRIGGER:-P2D','END:VALARM','END:VEVENT'));
+  L.push('END:VCALENDAR');
+  try{await downloads.save({filename:'garanties.ics',data:L.join('\r\n')})}catch(err){if(err.code!=='declined')note('Le fichier calendrier n’a pas pu être créé ici.')}
+};
+
+function apply(){const h=document.documentElement;
+  R.accent?h.dataset.accent=R.accent:delete h.dataset.accent;
+  if(R.theme)h.dataset.theme=R.theme;else if(apply.forced)delete h.dataset.theme;
+  apply.forced=!!R.theme;}
+function show(vue){
+  const drawer=vue==='menu', page=vue==='reglages';
+  $('drawer').classList.toggle('off',!drawer);$('drawer').inert=!drawer;
+  $('shade').classList.toggle('off',!drawer);
+  $('settings').classList.toggle('off',!page);$('settings').inert=!page;
+  document.querySelector('main').inert=$('tabs').inert=drawer||page;
+  $('burger').setAttribute('aria-expanded',String(drawer));
+}
+const SET=['tri','vue','accent','theme','alerte','famille','nom','coord'];
+const settings=()=>{$('s_export').hidden=true;$('s_copy').textContent='Copier la liste de mes tickets';SET.forEach(k=>$('s_'+k).value=R[k]);$('settings').scrollTop=0;show('reglages')};
+$('burger').onclick=()=>show('menu');
+$('shade').onclick=$('s_back').onclick=()=>show('');
+$('m_home').onclick=()=>{show('');go('accueil')};
+$('m_tips').onclick=()=>{show('');go('conseils')};
+$('m_settings').onclick=$('p_settings').onclick=settings;
+addEventListener('keydown',e=>{if(e.key==='Escape')show('')});
+$('s_copy').onclick=()=>copy(items.map(i=>[i.produit,i.magasin,cat(i),i.prix&&i.prix+' €','garantie jusqu’au '+fr(fin(i)),i.livraison&&'livré le '+i.livraison].filter(Boolean).join(' · ')).join('\n')||'Aucun ticket.',$('s_copy'),$('s_export'));
+$('settings').onsubmit=async e=>{
+  e.preventDefault();SET.forEach(k=>R[k]=$('s_'+k).value.trim());R.alerte=Number(R.alerte)||60;apply();render();show('');
+  try{if(col)await db.doc(col+'/_reglages').set(R);else note('Réglages valables jusqu’à la fermeture.')}
+  catch{note('Les réglages n’ont pas pu être enregistrés.')}
+};
+
+go('accueil');
+(async()=>{
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('sample').then(x=>sample=x);use('assets').then(x=>assets=x);use('downloads').then(x=>{downloads=x;render()});
+  $('save').disabled=true;
+  const [d,u]=await Promise.all([use('db'),use('user')]);db=d;
+  let uid=null;try{uid=u&&await u.id()}catch{}
+  $('save').disabled=false;
+  if(!db||!uid){ready=true;note('Sauvegarde indisponible ici.');render();welcome(0);return}
+  col='data/users/'+uid;
+  const timer=setTimeout(()=>note('Le chargement est long. Vérifiez votre connexion.'),10000);
+  db.collection(col).onSnapshot(s=>{clearTimeout(timer);const first=!ready;if(first)note('');ready=true;
+    const r=s.docs.find(x=>x.id==='_reglages');if(r){R={...R,...r.data()};apply()}
+    items=s.docs.filter(x=>x.id!=='_reglages').map(x=>({...x.data(),id:x.id}));render();if(first&&!R.vu&&!items.length)welcome(0)},
+    ()=>{clearTimeout(timer);note('Impossible de charger vos tickets.')});
+})();
+})();
+</script>
+
+</body></html>
